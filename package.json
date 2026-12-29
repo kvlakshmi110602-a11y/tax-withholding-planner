@@ -1,0 +1,17 @@
+{
+  "name": "tax-withholding-planner",
+  "version": "1.0.0",
+  "description": "Tax Withholding & Refund Planner \u2014 React/TypeScript UI + Node.js REST API: sample bracket tax, marginal vs effective rate, projected refund/owed, and per-paycheck withholding adjustment. Sample data only, not tax advice.",
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test tests/tax.test.js"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "typescript": "^5.5.0"
+  }
+}
