@@ -1,0 +1,4 @@
+export type FilingStatus = "single" | "married" | "head";
+export interface TaxPlan { filingStatus: FilingStatus; annualWages: number; otherIncome: number; pretax401k: number; pretaxHsaFsa: number; itemizedDeductions: number; taxCredits: number; withholdingYtd: number; withholdingPerPaycheck: number; payPeriodsPerYear: number; payPeriodsRemaining: number; targetRefund: number; }
+export interface BracketRow { rate: number; from: number; to: number | null; incomeInBracket: number; tax: number; }
+export interface TaxAnalysis { taxableIncome: number; deduction: number; deductionKind: string; bracketRows: BracketRow[]; taxLiability: number; marginalRate: number; effectiveRate: number; projectedWithholding: number; projectedRefund: number; amountOwed: number; status: string; suggestedWithholdingPerPaycheck: number | null; score: number; actions: string[]; disclaimer: string; }
