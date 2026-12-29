@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tax Withholding &amp; Refund Planner</title>
+<style>body{font-family:system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;background:#fff8f0;color:#1a1a1a}h1{color:#b00020}label{display:block;margin:.6rem 0}input,select{display:block;width:100%;max-width:340px;padding:.5rem;margin-top:.25rem}table{border-collapse:collapse;margin:1rem 0}th,td{border:1px solid #999;padding:.4rem .7rem;text-align:right}th:first-child,td:first-child{text-align:left}.card{background:#fff;border:2px solid #b00020;border-radius:12px;padding:1rem;margin:1rem 0}:focus-visible{outline:3px solid #2040a0;outline-offset:2px}</style></head>
+<body><main><h1>Tax Withholding &amp; Refund Planner</h1>
+<p>Demo interface served by <code>npm start</code>. Sample data with illustrative brackets only — not IRS figures and not tax advice. The React/TypeScript source in <code>src/</code> mirrors this UI and is not wired to a build tool.</p>
+<form id="f">
+<label>Filing status<select id="filingStatus"><option value="single">Single</option><option value="married">Married filing jointly</option><option value="head">Head of household</option></select></label>
+<label>Annual wages ($)<input id="annualWages" type="number" value="95000"></label>
+<label>Other income ($)<input id="otherIncome" type="number" value="2000"></label>
+<label>Pre-tax 401(k) ($)<input id="pretax401k" type="number" value="8000"></label>
+<label>Pre-tax HSA/FSA ($)<input id="pretaxHsaFsa" type="number" value="1500"></label>
+<label>Itemized deductions ($)<input id="itemizedDeductions" type="number" value="9000"></label>
+<label>Tax credits ($)<input id="taxCredits" type="number" value="500"></label>
+<label>Withholding year-to-date ($)<input id="withholdingYtd" type="number" value="7800"></label>
+<label>Withholding per paycheck ($)<input id="withholdingPerPaycheck" type="number" value="420"></label>
+<label>Paychecks remaining<input id="payPeriodsRemaining" type="number" value="10"></label>
+<label>Target refund ($)<input id="targetRefund" type="number" value="500"></label>
+</form>
+<section class="card" aria-live="polite" id="out">Loading…</section>
+</main><script>
+const money=n=>n.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
+async function run(){
+ const plan={filingStatus:document.getElementById("filingStatus").value,payPeriodsPerYear:26};
+ for(const id of ["annualWages","otherIncome","pretax401k","pretaxHsaFsa","itemizedDeductions","taxCredits","withholdingYtd","withholdingPerPaycheck","payPeriodsRemaining","targetRefund"])plan[id]=Number(document.getElementById(id).value);
+ const r=await fetch("/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(plan)});
+ const d=await r.json();const out=document.getElementById("out");
+ if(!r.ok){out.innerHTML="<p role='alert'>Please fix: "+Object.values(d.fields||{}).join("; ")+"</p>";return;}
+ const a=d.analysis;
+ out.innerHTML=`<h2>Projection (score ${a.score}/100, ${a.status})</h2>
+ <p>Taxable income ${money(a.taxableIncome)} after ${a.deductionKind} deduction ${money(a.deduction)} · liability ${money(a.taxLiability)} · marginal ${(a.marginalRate*100).toFixed(0)}% · effective ${(a.effectiveRate*100).toFixed(1)}%</p>
+ <p><strong>${a.projectedRefund>=0?"Projected refund "+money(a.projectedRefund):"Projected amount owed "+money(a.amountOwed)}</strong>${a.suggestedWithholdingPerPaycheck!==null?" · suggested withholding per remaining paycheck "+money(a.suggestedWithholdingPerPaycheck):""}</p>
+ <table><caption>Tax by sample bracket</caption><tr><th>Rate</th><th>Income in bracket</th><th>Tax</th></tr>${a.bracketRows.map(x=>`<tr><td>${(x.rate*100).toFixed(0)}%</td><td>${money(x.incomeInBracket)}</td><td>${money(x.tax)}</td></tr>`).join("")}</table>
+ <ul>${a.actions.map(x=>`<li>${x}</li>`).join("")}</ul>
+ <h3>What if…</h3><ul>${d.sensitivity.map(s=>`<li>${s.label}: refund ${money(s.projectedRefund)} (${s.refundDelta>=0?"+":""}${money(s.refundDelta)})</li>`).join("")}</ul>
+ <p>${a.disclaimer}</p>`;
+}
+document.getElementById("f").addEventListener("input",run);run();
+</script></body></html>
